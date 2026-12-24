@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Item do catálogo digital da Flor de Juá Moda Praia",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Nome da peça"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["biquinis", "maios", "saidas", "masculino-infantil", "acessorios"],
+          "description": "Identificador da categoria"
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Nome exibido da categoria"
+        },
+        "priceRange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Faixa de preço formatada"
+        },
+        "numericFrom": {
+          "type": "number",
+          "description": "Menor valor numérico para ordenação"
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Tamanhos disponíveis (P, M, G, GG, Único)"
+        },
+        "fabricNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "Detalhes curtos de tecido e acabamento"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "description": "Descrição completa da peça"
+        },
+        "highlight": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Destaque opcional (ex: Mais vendido, Novidade)"
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250000,
+          "pattern": "^(/|https?://|data:image/(jpeg|png|webp);base64,)",
+          "description": "Caminho local, URL externa segura ou imagem compactada"
+        },
+        "imageAlt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Texto alternativo da imagem"
+        },
+        "objectPosition": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Enquadramento opcional da imagem"
+        },
+        "isPaused": {
+          "type": "boolean",
+          "description": "Indica se a peça está pausada e oculta da vitrine pública"
+        },
+        "isSoldOut": {
+          "type": "boolean",
+          "description": "Indica se a peça está esgotada (visível na vitrine com aviso de reposição)"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do administrador que cadastrou a peça"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de criação (serverTimestamp)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data da última atualização (serverTimestamp)"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "categoryLabel",
+        "priceRange",
+        "numericFrom",
+        "sizes",
+        "fabricNote",
+        "description",
+        "image",
+        "imageAlt",
+        "isPaused",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Registro de administradores autorizados a gerenciar o catálogo",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do usuário autorizado"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "E-mail do administrador"
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de quem adicionou o administrador"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de concessão (serverTimestamp)"
+        }
+      },
+      "required": ["uid", "email", "addedBy", "createdAt"]
+    },
+    "AuthorizedEmail": {
+      "title": "AuthorizedEmail",
+      "description": "E-mails Google autorizados a gerenciar o catálogo da loja sem precisar configurar UID manualmente",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "E-mail Google em letras minúsculas autorizado a editar o catálogo"
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do proprietário principal que concedeu o acesso"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de autorização (serverTimestamp)"
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Peças públicas e pausadas do catálogo da loja Flor de Juá Moda Praia"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Lista de UIDs com permissão administrativa além do proprietário inicial"
+    },
+    "/authorized_emails/{emailKey}": {
+      "schema": { "$ref": "#/entities/AuthorizedEmail" },
+      "description": "Lista de e-mails Google verificados autorizados a editar o catálogo"
+    }
+  }
+}

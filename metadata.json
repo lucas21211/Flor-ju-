@@ -1,0 +1,6 @@
+{
+  "name": "Flor de Juá Moda Praia",
+  "description": "Catálogo digital e vitrine solar da Flor de Juá Moda Praia em Juazeiro, Bahia. Biquínis, maiôs, saídas de praia, moda masculina, infantil e acessórios com atendimento pelo WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

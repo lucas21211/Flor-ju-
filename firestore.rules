@@ -1,0 +1,228 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Rede de segurança global (default-deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitivas reutilizáveis
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 120 &&
+        email.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        'email' in request.auth.token &&
+        request.auth.token.email.lower() == 'lucassantos30tao@gmail.com';
+    }
+
+    function isEmailAuthorized() {
+      return isVerifiedUser() &&
+        'email' in request.auth.token &&
+        isValidEmail(request.auth.token.email.lower()) &&
+        exists(/databases/$(database)/documents/authorized_emails/$(request.auth.token.email.lower()));
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      ) || isEmailAuthorized();
+    }
+
+    function isValidImageUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 250000 &&
+        url.matches('^(/|https?://|data:image/(jpeg|png|webp);base64,).*');
+    }
+
+    function isValidProduct(data) {
+      let requiredKeys = [
+        'name',
+        'category',
+        'categoryLabel',
+        'priceRange',
+        'numericFrom',
+        'sizes',
+        'fabricNote',
+        'description',
+        'image',
+        'imageAlt',
+        'isPaused',
+        'createdBy',
+        'createdAt',
+        'updatedAt'
+      ];
+      let allowedKeys = [
+        'name',
+        'category',
+        'categoryLabel',
+        'priceRange',
+        'numericFrom',
+        'sizes',
+        'fabricNote',
+        'description',
+        'highlight',
+        'image',
+        'imageAlt',
+        'objectPosition',
+        'isPaused',
+        'isSoldOut',
+        'createdBy',
+        'createdAt',
+        'updatedAt'
+      ];
+
+      return data.keys().hasAll(requiredKeys) &&
+        data.keys().hasOnly(allowedKeys) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.category in ['biquinis', 'maios', 'saidas', 'masculino-infantil', 'acessorios'] &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 1 && data.categoryLabel.size() <= 40 &&
+        data.priceRange is string && data.priceRange.size() >= 1 && data.priceRange.size() <= 60 &&
+        data.numericFrom is number && data.numericFrom >= 0 && data.numericFrom <= 100000 &&
+        data.sizes is list &&
+        data.sizes.size() >= 1 &&
+        data.sizes.size() <= 5 &&
+        data.sizes.hasOnly(['P', 'M', 'G', 'GG', 'Único']) &&
+        data.fabricNote is string && data.fabricNote.size() <= 140 &&
+        data.description is string && data.description.size() <= 600 &&
+        (!('highlight' in data) || (data.highlight is string && data.highlight.size() <= 40)) &&
+        isValidImageUrl(data.image) &&
+        data.imageAlt is string && data.imageAlt.size() >= 1 && data.imageAlt.size() <= 180 &&
+        (!('objectPosition' in data) || (data.objectPosition is string && data.objectPosition.size() <= 40)) &&
+        data.isPaused is bool &&
+        (!('isSoldOut' in data) || data.isSoldOut is bool) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'addedBy', 'createdAt']) &&
+        data.uid == adminUid &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        isValidId(data.addedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuthorizedEmail(data, emailKey) {
+      return data.keys().hasAll(['email', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'addedBy', 'createdAt']) &&
+        data.email == emailKey &&
+        isValidEmail(data.email) &&
+        isValidId(data.addedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    // Coleção de produtos do catálogo
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().isPaused == false || isAdmin());
+      allow list: if existing().isPaused == false || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'categoryLabel',
+          'priceRange',
+          'numericFrom',
+          'sizes',
+          'fabricNote',
+          'description',
+          'highlight',
+          'image',
+          'imageAlt',
+          'objectPosition',
+          'isPaused',
+          'isSoldOut',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Coleção de administradores adicionais por UID
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        (isVerifiedUser() && request.auth.uid == adminUid) ||
+        isBootstrappedAdmin()
+      );
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isBootstrappedAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdmin(incoming(), adminUid) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if isBootstrappedAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdmin(incoming(), adminUid) &&
+        incoming().uid == existing().uid &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email']);
+
+      allow delete: if isBootstrappedAdmin() && isValidId(adminUid);
+    }
+
+    // Coleção de e-mails Google verificados autorizados a gerenciar o catálogo
+    match /authorized_emails/{emailKey} {
+      allow get: if isValidEmail(emailKey) && (
+        (isVerifiedUser() && 'email' in request.auth.token && request.auth.token.email.lower() == emailKey) ||
+        isBootstrappedAdmin()
+      );
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isBootstrappedAdmin() &&
+        isValidEmail(emailKey) &&
+        isValidAuthorizedEmail(incoming(), emailKey) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isBootstrappedAdmin() && isValidEmail(emailKey);
+    }
+  }
+}
