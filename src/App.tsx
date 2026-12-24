@@ -96,7 +96,6 @@ export default function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(() => shouldOpenAdminFromUrl());
   const [cartItems, setCartItems] = useState<CartItem[]>(() => loadStoredCart());
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   useEffect(() => {
     saveStoredCart(cartItems);
@@ -183,7 +182,6 @@ export default function App() {
   }, [loadCatalog, loadAuthorizedEmails]);
 
   useEffect(() => {
-    const handleQuota = () => setMapsQuotaExceeded(true);
     const handleHashChange = () => {
       if (shouldOpenAdminFromUrl()) {
         setIsAdminOpen(true);
@@ -195,11 +193,9 @@ export default function App() {
         setIsAdminOpen(true);
       }
     };
-    window.addEventListener('gmp-quota-exceeded', handleQuota);
     window.addEventListener('hashchange', handleHashChange);
     window.addEventListener('keydown', handleKeyShortcut);
     return () => {
-      window.removeEventListener('gmp-quota-exceeded', handleQuota);
       window.removeEventListener('hashchange', handleHashChange);
       window.removeEventListener('keydown', handleKeyShortcut);
     };
@@ -368,22 +364,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-areia text-cacau">
-      {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-[60] shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
       <Header
         isAdmin={isAdmin}
         onOpenAdmin={() => setIsAdminOpen(true)}
