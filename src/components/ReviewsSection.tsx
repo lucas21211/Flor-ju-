@@ -40,7 +40,7 @@ export function ReviewsSection() {
           href={STORE_INFO.googleReviewUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-sm bg-cacau px-6 py-2.5 text-sm font-medium text-areia transition-all duration-200 hover:-translate-y-0.5 hover:bg-terracota-dark whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 bg-cacau px-6 py-2.5 text-sm font-medium text-areia transition-colors hover:bg-terracota-dark whitespace-nowrap shrink-0"
         >
           <Star className="h-4 w-4 fill-areia text-areia" strokeWidth={1.5} aria-hidden="true" />
           <span>Avaliar no Google</span>

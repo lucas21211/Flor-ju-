@@ -54,36 +54,88 @@
   }
 }
 
-@keyframes solar-fade-up {
+/* Editorial scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* One-shot subtle hero settle */
+@keyframes hero-photo-settle {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-text-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes slow-drift {
+.animate-hero-photo {
+  animation: hero-photo-settle 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-text {
+  animation: hero-text-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-text-delay {
+  animation: hero-text-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+/* Seamless editorial marquee */
+@keyframes marquee-scroll {
   from {
-    transform: scale(1);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.06);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-.animate-solar-fade-up {
-  animation: solar-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-solar-fade-up-delay {
-  animation: solar-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
-}
-
-.animate-slow-drift {
-  animation: slow-drift 18s ease-in-out infinite alternate;
+.marquee-track {
+  animation: marquee-scroll 30s linear infinite;
   will-change: transform;
 }
+
+.marquee-container:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Crisp cart count feedback */
+@keyframes bag-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-bag-pop {
+  animation: bag-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
 

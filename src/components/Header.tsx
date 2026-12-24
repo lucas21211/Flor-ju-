@@ -79,7 +79,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="hidden items-center gap-1.5 rounded-sm border border-cacau/30 bg-linho/70 px-3.5 py-2 text-xs font-medium text-cacau transition-colors hover:border-cacau hover:bg-cacau hover:text-areia whitespace-nowrap shrink-0 sm:inline-flex"
+              className="hidden items-center gap-1.5 border border-cacau/30 bg-transparent px-3.5 py-2 text-xs font-medium text-cacau transition-colors hover:border-cacau hover:bg-cacau hover:text-areia whitespace-nowrap shrink-0 sm:inline-flex"
             >
               <Settings2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>Editar catálogo</span>
@@ -90,12 +90,15 @@ export function Header({
               type="button"
               onClick={onOpenCart}
               aria-label={`Abrir carrinho (${cartCount} ${cartCount === 1 ? 'peça' : 'peças'})`}
-              className="relative inline-flex h-10 items-center justify-center gap-1.5 rounded-sm border border-linho-escuro bg-areia px-3 text-xs font-medium text-cacau transition-colors hover:border-cacau/40 hover:bg-linho whitespace-nowrap shrink-0"
+              className="relative inline-flex h-10 items-center justify-center gap-1.5 border border-cacau/20 bg-transparent px-3 text-xs font-medium text-cacau transition-colors hover:border-cacau whitespace-nowrap shrink-0"
             >
               <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span className="hidden sm:inline">Carrinho</span>
+              <span className="hidden sm:inline">Sacola</span>
               {cartCount > 0 && (
-                <span className="inline-flex min-w-[20px] items-center justify-center rounded-sm bg-terracota-dark px-1.5 py-0.5 text-[11px] font-semibold leading-none text-areia tabular-nums">
+                <span
+                  key={cartCount}
+                  className="animate-bag-pop inline-flex min-w-[20px] items-center justify-center bg-terracota-dark px-1.5 py-0.5 text-[11px] font-semibold leading-none text-areia tabular-nums"
+                >
                   {cartCount}
                 </span>
               )}
@@ -105,7 +108,7 @@ export function Header({
             href={whatsappHeaderUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-sm bg-turquesa-dark px-4 py-2.5 text-sm font-medium text-areia transition-colors hover:bg-cacau whitespace-nowrap shrink-0 md:inline-flex"
+            className="hidden items-center gap-2 bg-cacau px-4 py-2.5 text-sm font-medium text-areia transition-colors hover:bg-terracota-dark whitespace-nowrap shrink-0 md:inline-flex"
           >
             <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>WhatsApp</span>

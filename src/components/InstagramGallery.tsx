@@ -1,21 +1,19 @@
-import { ArrowUpRight, Instagram } from 'lucide-react';
+import { Instagram } from 'lucide-react';
 import { INSTAGRAM_POSTS, STORE_INFO } from '../data/catalog';
+import { Reveal } from './Reveal';
 import { SmartImage } from './SmartImage';
 
 export function InstagramGallery() {
   return (
-    <section className="py-16 sm:py-20 lg:py-24">
+    <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 pb-10 sm:flex-row sm:items-end">
-          <div className="max-w-xl">
-            <p className="text-xs font-medium tracking-wider text-turquesa-dark">
-              Galeria social · Provadores e novidades
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-cacau sm:text-4xl">
-              Siga {STORE_INFO.instagramHandle}
+        <div className="flex flex-col justify-between gap-4 pb-8 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-cacau sm:text-3xl">
+              No Instagram
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-cacau-muted">
-              Acompanhe reposições semanais, combinações no provador e dicas de peças frescas para os dias de sol em Juazeiro.
+            <p className="mt-1 text-sm text-cacau-muted">
+              Novidades e provadores toda semana em {STORE_INFO.instagramHandle}
             </p>
           </div>
 
@@ -23,54 +21,48 @@ export function InstagramGallery() {
             href={STORE_INFO.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-terracota-dark px-6 py-2.5 text-sm font-medium text-areia shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-cacau whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[42px] items-center gap-2 self-start text-sm font-medium text-cacau underline decoration-cacau/35 underline-offset-4 transition-colors hover:text-terracota-dark whitespace-nowrap shrink-0 sm:self-auto"
           >
             <Instagram className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>Abrir Instagram</span>
-            <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>Seguir {STORE_INFO.instagramHandle}</span>
           </a>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {INSTAGRAM_POSTS.map((post) => (
-            <a
-              key={post.id}
-              href={STORE_INFO.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative aspect-[3/4] overflow-hidden rounded-sm bg-linho shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cacau/20"
-              aria-label={`Ver publicação no Instagram: ${post.caption}`}
-            >
-              <SmartImage
-                src={post.image}
-                alt={post.alt}
-                objectPosition={post.objectPosition}
-                fallbackLabel={STORE_INFO.instagramHandle}
-                className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${
-                  post.scaleClass ?? ''
-                }`}
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#2D241E]/88 via-[#2D241E]/22 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-sm bg-[#2D241E]/60 text-areia opacity-0 backdrop-blur-sm transition-all duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+          {INSTAGRAM_POSTS.map((post, index) => (
+            <Reveal key={post.id} delayMs={index * 55}>
+              <a
+                href={STORE_INFO.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block aspect-[3/4] overflow-hidden bg-linho"
+                aria-label={`Ver publicação no Instagram: ${post.caption}`}
               >
-                <Instagram className="h-4 w-4" strokeWidth={1.75} />
-              </span>
-              <div className="absolute inset-x-0 bottom-0 p-3 text-areia transition-transform duration-200 group-hover:-translate-y-0.5">
-                <p className="text-[11px] font-medium text-[#F7C6B1]">{post.label}</p>
-                <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-areia/95">
-                  {post.caption}
-                </p>
-              </div>
-            </a>
+                <SmartImage
+                  src={post.image}
+                  alt={post.alt}
+                  objectPosition={post.objectPosition}
+                  fallbackLabel={STORE_INFO.instagramHandle}
+                  className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
+                    post.scaleClass ?? ''
+                  }`}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[#241C16]/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                />
+                <div className="absolute inset-x-0 bottom-0 translate-y-2 p-3 text-areia opacity-0 transition-all duration-250 group-hover:translate-y-0 group-hover:opacity-100">
+                  <p className="line-clamp-2 text-xs leading-snug">
+                    {post.caption}
+                  </p>
+                </div>
+              </a>
+            </Reveal>
           ))}
         </div>
       </div>
     </section>
   );
 }
+
 
